@@ -811,6 +811,7 @@ footer a{color:var(--coral-2)}
 var CHECKOUT_PRESENCIAL = "https://go.convivereaprender.com.br/pay/presencial-curso-de-aplicadores-aba-janeiro-de-2027";
 var CHECKOUT_ONLINE = "https://go.convivereaprender.com.br/pay/online-ao-vivo-curso-de-aplicadores-aba-janeiro-de-2027";
 var LEAD_WEBHOOK = "https://hook.us2.make.com/gad82emrihysy2wblexsbygeb3ifc5pj"; // Make — Leads Aplicadores ABA
+var BOT_WEBHOOK = "https://new-backend.botconversa.com.br/api/v1/webhooks-automation/catch/27007/LNGOvbj9eLdV/"; // BotConversa (Kanban do bot) - TESTE 16/12, enviado junto com o Make
 var checkoutTarget="", checkoutValor=797.00, modalidadeSel="Presencial SP", formNameSel="PréCheckout - ABA Presencial - SP";
 function getCookie(n){var m=document.cookie.match('(^|;)\\s*'+n+'\\s*=\\s*([^;]+)');return m?m.pop():'';}
 
@@ -963,7 +964,10 @@ function handleLead(form, onDone, goCheckout){
       });
       // Make: fetch application/json (o webhook do Make so parseia JSON; o beacon text/plain nao era separado em campos). Backup abaixo cobre o webview.
       var _body=JSON.stringify(payload);
-      leadSent=fetch(LEAD_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:_body,keepalive:true}).catch(function(){});
+      var _mk=fetch(LEAD_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:_body,keepalive:true}).catch(function(){});
+      // BotConversa (teste do Kanban): mesmo JSON, em paralelo ao Make
+      var _bot=BOT_WEBHOOK?fetch(BOT_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:_body,keepalive:true}).catch(function(){}):null;
+      leadSent=Promise.all([_mk,_bot]);
       // Backup independente: planilha propria (Apps Script) - alem do Make
       try{var _sheet="https://script.google.com/macros/s/AKfycbxCM2-afGjKc_Dvb00IE6BcYod2yvu6wTP3n3Ltdz2W7DmNy4aS0HW741XxZ4P-fxcK/exec";if(navigator.sendBeacon){navigator.sendBeacon(_sheet,new Blob([_body],{type:'text/plain;charset=UTF-8'}));}else{fetch(_sheet,{method:'POST',body:_body,keepalive:true}).catch(function(){});}}catch(_s){}
     }catch(_){}}
